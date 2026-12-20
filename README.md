@@ -1,113 +1,186 @@
-# SMART ACCESS — Smart Access Control System
+# Smart Access — Personnel Administration & Access Control Portal
 
-Comprehensive documentation for the Smart Access project. This repository implements a web-based secure access control system with facial verification support, role-based access, and an administrative dashboard for managing users and requests.
+Full-stack web application for personnel administration, request workflows, and optional facial verification. It includes JWT-based authentication, role-based access control, attendance and activity records, permission/leave/commission requests, Excel and PDF report generation, and browser-based facial verification.
 
-## Table of Contents
-- Overview
-- Key Features
-- Architecture & Components
-- Quick Start
-- Configuration
-- Development & Testing
-- Data & Migrations
-- Security Considerations
-- Contributing
-- License & Contact
+## Main features
 
-## Overview
-SMART ACCESS is a modular web application that centralizes user authentication, access control decisions, and facial verification for a secure entry/authorization workflow. The project combines a static frontend, Node.js server-side endpoints, and optional Python microservices for face authentication.
+- JWT-based login and role-based page/API protection
+- Personnel, attendance, and activity management
+- Permission, leave, and commission requests
+- Dashboard and Excel/PDF report generation
+- Password reset by SMTP email
+- Browser facial verification using face-api.js and local model assets
+- Optional PostgreSQL/Supabase or local SQLite storage
+- Optional standalone Python face-verification components
 
-## Key Features
-- Session-based user authentication and role-based access control.
-- Face verification integration to augment identity checks.
-- Administrative dashboard and request/permission management.
-- Exportable reports and templated document generation.
-- Lightweight SQLite data storage with migration/init scripts.
+## Architecture: Implemented vs. Proposed Cloud Target
 
-## Architecture & Components
-The application is organized into clear components — frontend UI, server API, face verification utilities, and a small face-auth microservice. Key files and folders:
+The repository runs locally as a single Node.js/Express process by default. The table below separates what is implemented today from the architectural adjustments proposed for a multi-container cloud deployment (not provisioned in this repo).
 
-- Frontend pages and assets: [index.html](index.html), [html/dashboard.html](html/dashboard.html), [html/login.html](html/login.html), `css/`, `js/`.
-- Client-side verification flow: [js/face-verify.js](js/face-verify.js), [js/login.js](js/login.js).
-- Node.js backend and utilities: [server/server.js](server/server.js), [server/validation.js](server/validation.js), [server/inspect_db.js](server/inspect_db.js).
-- Face verification helpers (Python): [face_verification/verifier.py](face_verification/verifier.py), [face_verification/example_usage.py](face_verification/example_usage.py).
-- Optional face-auth microservice: [face_auth_service/app.py](face_auth_service/app.py), [face_auth_service/requirements.txt](face_auth_service/requirements.txt).
-- Database and templates: [server/migrations/init.sql](server/migrations/init.sql), [server/templates/](server/templates/).
+| Layer | Implemented Today (Local / Single Process) | Proposed Cloud Target (Not Deployed) |
+| --- | --- | --- |
+| **Core API & Auth** | Express server (`server/server.js`) serving static UI and REST APIs with JWT auth | Stateless containerized API behind HTTPS/reverse proxy with explicit CORS allowlist and token revocation strategy |
+| **Database** | Local SQLite (`server/data/control_acceso.db`) or opt-in PostgreSQL/Supabase via env vars | Managed PostgreSQL (e.g., RDS/Supabase) with SSL (`PGSSLROOTCERT`) and versioned pre-deploy migrations |
+| **Facial Verification** | Client-side `face-api.js` (`models/face-api/`) plus optional local Flask service (`:5001`) | Isolated optional microservice on private subnet; disabled by default when biometrics are not required |
+| **Report Generation** | In-process Puppeteer/Chromium or LibreOffice conversion on the main server | Offloaded to an async worker/queue so heavy PDF/Office binaries do not bloat core API containers |
 
-## Quick Start (Development)
-Prerequisites:
-- Node.js (14+)
-- Python 3.8+ for optional face verification
-- SQLite3 (for local DB files)
+## GreenOps & Resource Discipline Notes
 
-1. Install server dependencies (server-side):
+- **Optional heavy dependencies:** Keeping the Python/OpenCV stack (`server/face_auth_service/`, `face_verification/`), Chromium/Puppeteer, and LibreOffice as opt-in capabilities prevents unnecessary container image bloat, cold-start overhead, and idle RAM usage on core CRUD deployments.
+- **Right-sized local baseline:** Defaulting to SQLite and a single Node.js process lets the full portal run for development and demos without burning idle managed database or cluster compute.
+- **Biometric boundary & retention:** Browser-side `face-api.js` avoids shipping raw video streams to a backend server on every check. Any stored face templates, database backups, or audit logs should be paired with strict retention windows to limit both privacy risk and idle storage footprint.
 
-	npm install --prefix server
+## Repository layout
 
-2. (Optional) Prepare Python environment for face-auth:
+| Path | Purpose |
+| --- | --- |
+| `html/`, `css/`, `js/` | Browser application pages, styles, and client scripts |
+| `models/face-api/` | Local face-api.js model weights |
+| `vendor/` | Browser dependencies bundled with the project |
+| `server/server.js` | Express server entry point and API routes |
+| `server/routes/` | Personnel and request route modules |
+| `server/migrations/init.sql` | SQL schema initialization/migration script |
+| `server/data/` | Local SQLite database and backups |
+| `server/templates/` | Report/document templates |
+| `server/face_auth_service/` | Optional Flask face-authentication service |
+| `face_verification/` | Standalone Python FaceVerifier/OpenCV utility |
 
-	python -m venv .venv
-	.venv\Scripts\activate
-	pip install -r face_auth_service/requirements.txt
+## Requirements
 
-3. Initialize or inspect the database:
+- Node.js and npm
+- A working native-build toolchain if npm must compile `sqlite3` on your platform
+- Optional: PostgreSQL/Supabase for the PostgreSQL backend
+- Optional: Python 3 for `face_verification/` or `server/face_auth_service/`
+- Optional: LibreOffice or another configured PDF conversion toolchain for report features that require it
 
-	- Review and apply SQL in [server/migrations/init.sql](server/migrations/init.sql) if you need to create a fresh schema.
+## Quick start (local SQLite)
 
-4. Start the Node.js server (development):
+From the project root:
 
-	npm start --prefix server
+```powershell
+cd server
+npm install
+npm start
+```
 
-5. Open the frontend in a browser (for local dev):
+The server listens on `http://localhost:3000` by default and redirects `/` to the login page. The application is available at:
 
-	- Open [index.html](index.html) or run a static server to serve the root.
+- Login: `http://localhost:3000/html/login.html`
+- Signup: `http://localhost:3000/html/signup.html`
 
-6. (Optional) Start the face-auth microservice:
+The main server serves the browser assets in `css/`, `js/`, `img/`, `fonts/`, `vendor/`, `models/`, and `html/`. It does not serve the repository root as static content.
 
-	python face_auth_service/app.py
+### Database startup
 
-The frontend and server are loosely coupled; the front-end calls server endpoints for auth and requests, and the server will call the face-auth microservice when configured.
+By default, the server uses `server/data/control_acceso.db`. The database may be initialized automatically through the server bootstrap code. Use [server/migrations/init.sql](server/migrations/init.sql) when a manual schema initialization or migration is needed.
+
+Set `DB_PATH` to use another SQLite file:
+
+```env
+DB_PATH=C:/absolute/path/control_acceso.db
+```
+
+### PostgreSQL/Supabase
+
+Set `DATABASE_URL` or `SUPABASE_DATABASE_URL` to use the PostgreSQL backend. SSL behavior may also be configured with `PGSSLROOTCERT`; consult [server/db.js](server/db.js) for the implemented connection options.
+
+```env
+DATABASE_URL=postgresql://user:password@host:5432/database
+# or
+SUPABASE_DATABASE_URL=postgresql://user:password@host:5432/database
+```
+
+Do not commit real database URLs or credentials.
 
 ## Configuration
-- Server environment variables and settings are in `server/README.md` and `server/package.json` for scripts. Typical configuration items:
-  - Server port and base URL
-  - SMTP settings for reset emails (see [server/test-smtp.js](server/test-smtp.js))
-  - Database path for the SQLite DB (default location under `server/data/`)
 
-If you add secrets or credentials, do not commit them to the repository — use environment variables or a protected config file ignored by git.
+Create a project-root `.env` file for local configuration. The file is ignored by Git.
 
-## Development & Testing
-- Client: static HTML/CSS/JS located at the repository root. Use the browser dev tools to trace network calls to the server endpoints in `server/`.
-- Server: Node.js endpoints are in [server/server.js](server/server.js). Use `console` logs or a debugger for runtime inspection.
-- Face verification: [face_verification/verifier.py](face_verification/verifier.py) contains helper functions used by the optional microservice. Example usage is in [face_verification/example_usage.py](face_verification/example_usage.py).
+| Variable | Purpose |
+| --- | --- |
+| `JWT_SECRET` | Secret used by the JWT implementation; required for normal operation |
+| `PORT` | HTTP port; defaults to `3000` |
+| `DB_PATH` | SQLite database file path |
+| `DATABASE_URL` or `SUPABASE_DATABASE_URL` | PostgreSQL/Supabase connection URL |
+| `PGSSLROOTCERT` | Optional PostgreSQL SSL root certificate path |
+| `PUBLIC_URL` | Public application URL; production password-reset validation requires HTTPS |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Password-reset email configuration |
+| `PUPPETEER_EXECUTABLE_PATH` | Optional browser executable used by Puppeteer |
+| `LIBREOFFICE_PATH` or `SOFFICE_PATH` | Optional LibreOffice executable used for report conversion |
+| `NODE_ENV=production` | Enables production checks and secure cookie behavior where implemented |
 
-Unit/integration tests are not included; consider adding tests for server endpoints and face verification logic if you plan to harden this for production.
+Production password-reset startup requires `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, and an HTTPS `PUBLIC_URL`.
 
-## Data & Migrations
-- Database initialization SQL: [server/migrations/init.sql](server/migrations/init.sql)
-- Backup files: `server/data/` includes DB backups that can be used to restore previous states.
-- Report templates and generated HTML are under [server/templates/](server/templates/).
+Example local SMTP configuration:
 
-## Security Considerations
-- Use HTTPS in production; never deploy with plain HTTP when transmitting credentials or biometric data.
-- Passwords must be hashed and verified using secure functions (e.g., `bcrypt`, `password_hash` / `password_verify` in PHP; for Node.js use `bcrypt` or `argon2`).
-- Validate and sanitize all incoming data on the server-side — do not trust client-side validation alone.
-- Implement CSRF protection for state-changing endpoints and enable proper CORS configuration for any cross-origin services.
-- Face/biometric data is sensitive. If storing face templates or embeddings, encrypt them at rest and ensure proper retention policies and user consent.
+```env
+JWT_SECRET=replace-with-a-long-random-secret
+PORT=3000
+PUBLIC_URL=http://localhost:3000
 
-## Deployment Notes
-- For small deployments, a single VM running the Node.js server with a reverse proxy (NGINX) is sufficient.
-- If using the face-auth microservice, host it separately and secure its endpoints with mutual TLS or token-based authentication.
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-user
+SMTP_PASS=your-password
+SMTP_FROM=your-user@example.com
+```
 
-## Contributing
-- Fork the repository and open a pull request with a clear description of changes.
-- Add migration steps for any schema changes and keep changes focused and minimal.
+Never use a committed or shared real secret. Generate separate development and production values.
 
-## Useful Files (quick reference)
-- [index.html](index.html) — public landing page and client entry.
-- [html/login.html](html/login.html) — login UI.
-- [server/server.js](server/server.js) — main Node.js server entry.
-- [face_verification/verifier.py](face_verification/verifier.py) — Python face verification utilities.
-- [face_auth_service/app.py](face_auth_service/app.py) — optional Flask microservice for face authentication.
+## Facial verification
 
----
+The primary browser flow is implemented by [js/face-verify.js](js/face-verify.js) and [face-api.min.js](vendor/js/face-api.min.js). It uses face-api.js models in [models/face-api/](models/face-api/), with remote fallbacks defined in the client if local models cannot be loaded.
+
+The project also contains two optional/standalone Python approaches:
+
+1. [face_verification/](face_verification/) is an OpenCV LBPH FaceVerifier helper.
+2. [server/face_auth_service/](server/face_auth_service/) is a Flask service on port `5001` by default.
+
+The Flask service is not started by `npm start`. To run it separately:
+
+```powershell
+cd server\face_auth_service
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+
+$env:MAIN_SERVER_URL="http://localhost:3000"
+python app.py
+```
+
+The Flask endpoint is `POST http://localhost:5001/verify`. It expects JSON containing `image` and `cedula`, and fetches person data from `MAIN_SERVER_URL`. It can be configured with `FACE_THRESHOLD` and `PORT`.
+
+The Python FaceVerifier helper requires its own OpenCV/NumPy dependencies; see [face_verification/README.md](face_verification/README.md). Confirm which face-verification integration is appropriate for a deployment before enabling it.
+
+## Reports and document generation
+
+The server includes Excel and PDF/report-generation features. Depending on the selected report and environment, they may require:
+
+- The dependencies in `server/package.json`
+- Puppeteer and a usable Chromium/Chrome executable
+- LibreOffice/Soffice for conversion workflows
+- Templates under [server/templates/](server/templates/)
+
+Set `PUPPETEER_EXECUTABLE_PATH` if Puppeteer cannot locate the browser executable in your environment.
+
+## Development notes
+
+- The Express entry point is [server/server.js](server/server.js).
+- Personnel and request APIs are split into [server/routes/personal.js](server/routes/personal.js) and [server/routes/requests.js](server/routes/requests.js).
+- Browser code is plain HTML/CSS/JavaScript; there is no separate frontend build step.
+- Run the server from `server/` for the included npm scripts and default relative database path.
+- The checked-in package manifests contain placeholder `test` scripts and do not currently provide a complete automated test suite.
+
+## Security
+
+- Use a strong, unique `JWT_SECRET` and keep it outside source control.
+- Run production deployments over HTTPS and set `PUBLIC_URL` correctly.
+- Configure SMTP credentials securely and use app-specific credentials where required.
+- Keep database files and backups out of public static directories.
+- Validate all deployments and access policies for biometric data, access logging, retention, and user consent.
+- `CORS` is enabled by the application; restrict allowed origins and review authentication/authorization middleware for production deployments.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
