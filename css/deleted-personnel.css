@@ -1,0 +1,22 @@
+:root { --panel: rgba(255,255,255,0.92); --panel-border: rgba(133,151,173,0.35); --text: #1d2a36; --muted: #607086; --primary: #1d4f91; --primary-soft: #e8f1ff; --shadow: 0 18px 40px rgba(17,35,61,0.12); }
+.deleted-personnel-page { margin: 0; min-height: 100vh; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #edf3ff 0%, #f7fafc 100%); color: var(--text); display: flex; justify-content: center; align-items: flex-start; padding: 40px 20px; }
+.deleted-personnel-page *, .deleted-personnel-page *::before, .deleted-personnel-page *::after { box-sizing: border-box; }
+.page-shell { width: min(1100px, 100%); background: var(--panel); border: 1px solid var(--panel-border); border-radius: 20px; box-shadow: var(--shadow); backdrop-filter: blur(2px); padding: 28px 26px 20px; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(96,112,134,0.2); }
+.title-wrap { display: flex; align-items: center; gap: 14px; }
+.title-icon { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--primary-soft); color: var(--primary); font-size: 22px; }
+.deleted-personnel-page h1 { margin: 0; font-size: clamp(1.6rem, 2vw, 2.2rem); }
+.subtext { margin-top: 4px; color: var(--muted); font-size: 0.95rem; }
+.top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.deleted-personnel-page .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 10px; cursor: pointer; padding: 10px 16px; font-weight: 600; text-decoration: none; transition: transform 0.15s ease, filter 0.15s ease; }
+.deleted-personnel-page .btn:hover { transform: translateY(-1px); filter: brightness(0.98); }
+.deleted-personnel-page .btn-primary { background: linear-gradient(135deg, var(--primary), #235fa8); color: white; }
+.deleted-personnel-page .btn-secondary { background: #eef3f8; color: var(--text); border: 1px solid rgba(29,79,145,0.18); }
+.table-wrap { overflow: auto; border: 1px solid rgba(96,112,134,0.22); border-radius: 14px; background: rgba(248,250,253,0.92); }
+.deleted-personnel-page table { width: 100%; border-collapse: collapse; min-width: 760px; }
+.deleted-personnel-page th, .deleted-personnel-page td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(96,112,134,0.18); vertical-align: top; }
+.deleted-personnel-page th { background: #edf3ff; color: var(--text); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.deleted-personnel-page tbody tr:hover { background: rgba(29,79,145,0.03); }
+.badge { display: inline-block; padding: 6px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #e8f5ec; color: #1d7a41; }
+.empty-state { text-align: center !important; color: var(--muted); padding: 30px 12px !important; font-size: 1rem; }
+@media (max-width: 720px) { .deleted-personnel-page { padding: 20px 12px; } .page-shell { padding: 18px 14px; } .page-header { align-items: flex-start; flex-direction: column; } .top-actions { width: 100%; } .top-actions .btn { flex: 1; } }

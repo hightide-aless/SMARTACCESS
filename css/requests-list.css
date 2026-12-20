@@ -1,0 +1,18 @@
+body { margin: 0; }
+.requests-list-page { position: relative; }
+.requests-list-shell { position: relative; }
+.requests-list-card { overflow: hidden; }
+.requests-list-table-wrap { overflow-x: auto; }
+.detail-drawer { position: fixed; top: 0; right: 0; width: min(420px, 100%); height: 100vh; background: #fff; box-shadow: -8px 0 24px rgba(0,0,0,0.16); transform: translateX(100%); transition: transform 0.25s ease; z-index: 1200; display: flex; flex-direction: column; }
+.detail-drawer.open { transform: translateX(0); }
+.detail-drawer-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #e9ecef; }
+.detail-drawer-body { padding: 20px; overflow: auto; flex: 1; }
+.detail-drawer-body .detail-row { margin-bottom: 12px; }
+.detail-drawer-body strong { display: block; margin-bottom: 4px; color: #334; }
+.detail-drawer-close { border: none; background: transparent; font-size: 22px; cursor: pointer; }
+.status-pill-btn { border: none; background: transparent; padding: 0; cursor: pointer; font: inherit; }
+.status-pill-btn .badge { min-width: 92px; text-align: center; }
+.history-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.requests-table { width: 100%; }
+.table-cell-center { text-align: center; }
+#historyTabs .btn-primary, #historyTabs .btn-primary:visited, #historyTabs .btn-primary:hover, #historyTabs .btn-primary:focus { color: #fff; }

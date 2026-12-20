@@ -1,0 +1,10 @@
+#globalPreviewOverlay { position: fixed; inset: 0; background-color: rgba(255,255,255,0.9); z-index: 1; pointer-events: none; }
+.pdf-preview-content { max-width: 1100px; margin: 18px auto; position: relative; z-index: 2; }
+.pdf-preview-header { align-items: center; display: flex; gap: 12px; }
+.pdf-preview-title { margin: 0; }
+.pdf-preview-actions { margin-left: auto; display: flex; gap: 8px; }
+#previewArea { margin-top: 12px; border: 1px solid #e6e6e6; background: #fff; height: 78vh; display: flex; flex-direction: column; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); overflow: hidden; }
+#previewToolbar { padding: 8px; border-bottom: 1px solid #eee; background: #fafafa; display: flex; align-items: center; gap: 8px; }
+#previewStatus { color: #555; }
+.preview-frame-wrap { flex: 1; position: relative; }
+#pdfFrame { width: 100%; height: 100%; border: 0; background: #fff; position: relative; z-index: 2; display: block; }

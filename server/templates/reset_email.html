@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body { background:#f3f4f6; margin:0; padding:20px; font-family: Arial, Helvetica, sans-serif; }
+      .container { max-width:600px; margin:0 auto; }
+      .card { background:#ffffff; border-radius:8px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08); }
+      h1 { font-size:20px; margin:0 0 10px 0; }
+      p { color:#333; line-height:1.4; }
+      .code { display:inline-block; font-weight:700; font-size:20px; letter-spacing:4px; background:#f8fafc; padding:10px 14px; border-radius:6px; }
+      .btn { display:inline-block; text-decoration:none; background:#2563eb; color:#fff; padding:10px 14px; border-radius:6px; }
+      .footer { color:#6b7280; font-size:12px; margin-top:12px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h1>Restablecer contraseña</h1>
+        <p>Hola {{name}},</p>
+        {{#if isNumeric}}
+          <p>Su código de verificación es:</p>
+          <p><span class="code">{{token}}</span></p>
+        {{else}}
+          <p>Hemos generado el siguiente token para restablecer su contraseña:</p>
+          <p><span class="code">{{token}}</span></p>
+        {{/if}}
+        {{#if resetUrl}}
+          <p>También puede usar el siguiente enlace para continuar:</p>
+          <p><a class="btn" href="{{resetUrl}}">Restablecer contraseña</a></p>
+        {{/if}}
+        <p class="footer">Si no solicitó este cambio, ignore este correo.</p>
+      </div>
+    </div>
+  </body>
+</html>

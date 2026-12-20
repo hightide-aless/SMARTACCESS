@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/img/logo-icon.png">
+    <title>Solicitud - ASIGNACIÓN / VIAJE</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/comision.css">
+    <link rel="stylesheet" href="/css/header.css">
+    <script src="/js/shared/api.js" defer></script>
+    <script src="/js/shared/toast.js" defer></script>
+    <script src="/js/shared/personnel-picker.js" defer></script>
+    <script src="/vendor/js/face-api.min.js" defer></script>
+    <script src="/js/face-verify.js" defer></script>
+    <script src="/js/comision.js" defer></script>
+    <script src="/js/header.js" defer></script>
+    <script src="/js/cedula.js" defer></script>
+</head>
+<body>
+    <div class="content-section form-page">
+        <a href="/html/dashboard.html" class="btn btn-secondary small-btn">&larr; Volver</a>
+        <h1 class="page-title">Solicitud de Asignación / Viaje</h1>
+
+        <form id="comisionForm">
+            <section class="panel">
+                <h2 class="panel-title">Detalles Generales</h2>
+                <div class="field-grid">
+                    <div class="field">
+                        <label>Orden de Servicio</label>
+                        <input type="text" id="orden" value="Calculando..." readonly>
+                    </div>
+
+                    <div class="field field-dest">
+                        <label>Destino:</label>
+                        <textarea id="destination" rows="2" placeholder="Destino"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label>Fecha de Salida:</label>
+                        <input type="date" id="departure">
+                    </div>
+
+                    <div class="field">
+                        <label>Fecha de Retorno:</label>
+                        <input type="date" id="arrival">
+                    </div>
+
+                    <div class="field">
+                        <label>Duración (Meses)</label>
+                        <input type="number" id="durationMonths" readonly>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">Responsable de asignación</h2>
+                <div class="leader-row">
+                    <label for="leaderSelect">Seleccione Líder</label>
+                    <select id="leaderSelect">
+                        <option value="">-- Seleccione un líder --</option>
+                        <option value="other">Otro (escribir nuevo)</option>
+                    </select>
+                    <button type="button" id="verifyLeaderBtn" class="btn btn-ghost small-ghost verify-leader-button">Verificar (Cámara)</button>
+                </div>
+                <div class="leader-fields">
+                    <input type="text" id="liderNombre" placeholder="Nombre y Apellido">
+                    <input type="text" id="liderGrado" placeholder="Cargo / Nivel">
+                    <input type="text" id="liderCedula" placeholder="ID Empleado">
+                    <input type="hidden" id="leaderVerified" name="leader_verified" value="0">
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">Personal Involucrado <span class="muted">(Añadido: <span id="involved-count">0</span>)</span></h2>
+                <div class="involved-controls">
+                    <input type="text" id="personSearch" class="search-input" placeholder="Buscar Personal..." autocomplete="off">
+                        <datalist id="personOptions"></datalist>
+                    <div id="personDropdown" class="person-dropdown" aria-hidden="true"></div>
+                    <button type="button" id="addToList" class="btn btn-primary small-ghost">Agregar a la Lista</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table personal-table" id="personalTable">
+                        <thead>
+                            <tr><th>Cargo / Nivel</th><th>Nombres y Apellidos</th><th>ID Empleado</th><th class="personal-actions-header">Acciones</th></tr>
+                        </thead>
+                        <tbody>
+                            <!-- rows will be added dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">Observaciones</h2>
+                <div class="field">
+                    <textarea id="observaciones" rows="3" placeholder="Observaciones (opcional)"></textarea>
+                </div>
+            </section>
+
+            <div class="form-actions form-actions-right">
+                <button type="button" id="clearBtn" class="btn btn-secondary">Limpiar</button>
+                <button type="submit" class="btn btn-primary">Enviar Solicitud</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

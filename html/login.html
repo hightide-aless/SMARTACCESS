@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/img/logo-icon.png">
+    <title>Smart Access - Iniciar Sesión</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/vendor/css/font-awesome.min.css"
+    integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" 
+    referrerpolicy="no-referrer"/>
+    <script src="/js/shared/api.js" defer></script>
+    <script src="/js/shared/toast.js" defer></script>
+    <script src="/js/login.js" defer></script>
+        <!-- header intentionally removed from login page -->
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <img src="/img/logo-horiz.png" alt="Smart Access Logo" width="200">
+        </div>
+        
+        <form id="loginForm" class="inline-form">
+            <div class="form-group">
+                <label for="email">Correo electrónico</label>
+
+                <div class="input-icon">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    <input type="email" id="email" placeholder="Ingrese su correo electrónico" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                    <input type="password" id="password" placeholder="Ingrese su contraseña">
+                </div>    
+            </div>
+            
+            <button type="submit" class="btn-login">Iniciar al Administrador</button>
+            
+            <div class="links">
+                <a href="reset-pass.html">Restablecer contraseña</a>
+                <a href="signup.html">Registrarse</a>
+            </div>
+        </form>
+    </div>
+    <div class="floating-brand" aria-hidden="true">Smart Access · Portal Administrativo</div>
+</body>
+</html>

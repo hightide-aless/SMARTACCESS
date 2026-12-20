@@ -1,0 +1,7 @@
+.involved-controls { position: relative; }
+.person-dropdown { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(4 * 40px); background: #fff; border: 1px solid #ccc; box-shadow: 0 2px 6px rgba(0,0,0,0.08); overflow: auto; z-index: 9999; display: none; }
+.person-option { padding: 8px 10px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.04); box-sizing: border-box; height: 40px; line-height: 24px; }
+.person-option:hover { background: #f6f6f6; }
+.verify-leader-button { margin-left: 8px; }
+.leader-fields { margin-top: 8px; }
+.personal-actions-header { width: 80px; }

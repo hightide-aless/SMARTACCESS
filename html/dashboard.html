@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/img/logo-icon.png">
+    <title>Smart Access - Administración</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/vendor/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="/css/header.css">
+    <style>
+        body:not(.dashboard-ready) .main-content,
+        body:not(.dashboard-ready) .initial-dashboard {
+            visibility: hidden !important;
+        }
+    </style>
+    <script src="/js/header.js" defer></script>
+    <script src="/js/shared/api.js" defer></script>
+    <script src="/js/shared/toast.js" defer></script>
+    <script src="/vendor/js/sql-wasm.js" defer></script>
+    <script src="/vendor/js/html2pdf.bundle.min.js" defer></script>
+    <script src="/vendor/js/chart.umd.min.js" defer></script>
+    <script src="/js/dashboard.js" defer></script>
+</head>
+<body class="dashboard-loading">
+    
+
+    <button class="menu-toggle" id="menuToggle">☰</button>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div>
+                <h1>Smart Access</h1>
+                <h2>Sistema Administrativo</h2>
+            </div>
+        </div>
+
+        <button id="sidebarBackBtn" class="sidebar-back-btn" style="display:none;">
+            <i class="fa-solid fa-arrow-left"></i> Volver a estadísticas
+        </button>
+
+        <div class="menu">
+            <h4>MENÚ PRINCIPAL</h4>
+
+            <div class="menu-category" data-category="menu-principal">
+                <button class="menu-category-toggle" aria-expanded="false"><i class="menu-icon fa-solid fa-bars"></i>LISTADOS</button>
+                <ul class="menu-items">
+                    <li>
+                        <div class="menu-category" data-category="plana-mayor">
+                            <button class="menu-category-toggle" aria-expanded="false"><i class="menu-icon fa-regular fa-circle-dot"></i> ADMINISTRACIÓN</button>
+                            <ul class="menu-items">
+                                <li>
+                                    <div class="menu-category" data-category="personal">
+                                        <button class="menu-category-toggle" aria-expanded="false"><i class="menu-icon fa-solid fa-users"></i> RECURSOS HUMANOS</button>
+                                                <ul class="menu-items">
+                                                    <li data-section="oficiales-almirantes"><i class="menu-icon fa-solid fa-user-tie"></i> DIRECCIÓN</li>
+                                                    <li data-section="oficiales-superiores"><i class="menu-icon fa-solid fa-user-tie"></i> GERENCIA</li>
+                                                    <li data-section="oficiales-subalternos"><i class="menu-icon fa-solid fa-user"></i> SUPERVISIÓN</li>
+                                                    <li data-section="tropa-profesional"><i class="menu-icon fa-solid fa-user-shield"></i> ESPECIALISTAS</li>
+                                                    <li data-section="tropa-alistada"><i class="menu-icon fa-solid fa-shield-halved"></i> OPERATIVOS</li>
+                                                </ul>
+                                    </div>
+                                </li>
+
+                            </ul>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+
+        <div class="menu-category" data-category="solicitud-permiso">
+            <button class="menu-category-toggle" aria-expanded="false"><i class="menu-icon fa-solid fa-file-pen"></i> SOLICITUD DE PERMISO</button>
+            <ul class="menu-items">
+                <li><a href="/html/comision.html"><i class="menu-icon fa-solid fa-user-tie"></i> ASIGNACIÓN / VIAJE</a></li>
+                <li><a href="/html/permiso.html"><i class="menu-icon fa-solid fa-plane-departure"></i> PERMISO</a></li>
+                <li><a href="/html/reposo.html"><i class="menu-icon fa-solid fa-bed"></i> REPOSO</a></li>
+            </ul>
+        </div>
+
+        <div class="config-section">
+            <div class="config-actions">
+                <a class="btn btn-secondary" href="/html/deleted-personnel.html"><i class="fa-solid fa-user-clock"></i> Archivo de Personal</a>
+                <button class="btn btn-secondary" id="settingsBtn"><i class="fa-solid fa-gear"></i> Ajustes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+        </div>
+
+        <!-- Top category header (e.g. PERSONAL, INTELIGENCIA) -->
+        <div class="category-header">
+            <h2 id="sectionCategoryTitle">RECURSOS HUMANOS</h2>
+        </div>
+
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon primary"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+                    <div class="stat-text">
+                            <div class="stat-title">TOTAL PERSONAL</div>
+                        <div class="stat-count" id="total-personal">(150)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon success"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+                    <div class="stat-text">
+                        <div class="stat-title">Disponibles</div>
+                        <div class="stat-count" id="available-count">(85)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon warning"><i class="fa-solid fa-truck" aria-hidden="true"></i></div>
+                    <div class="stat-text">
+                        <div class="stat-title">En asignación</div>
+                        <div class="stat-count" id="commission-count">(45)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon danger"><i class="fa-solid fa-xmark" aria-hidden="true"></i></div>
+                    <div class="stat-text">
+                        <div class="stat-title">Indisponibles</div>
+                        <div class="stat-count" id="unavailable-count">(20)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr class="cards-separator">
+        <!-- Grade/category title below cards -->
+        <div class="grade-title">
+            <h3 id="gradeCategoryTitle">Personal Registrado</h3>
+        </div>
+
+        <!-- Controls -->
+        <div class="content-section">
+            <div class="table-controls">
+                <div class="toolbar-row">
+                    <div class="toolbar-search">
+                        <input type="text" id="searchInput" placeholder="Buscar por nombre, ID empleado...">
+                        <div class="toolbar-actions">
+                            <button id="addPersonBtn" class="btn btn-primary">Agregar Personal</button>
+                        </div>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button id="previewPdfBtn" class="btn btn-secondary">Previsualizar PDF</button>
+                        <button id="exportPdfBtn" class="btn btn-primary">Descargar PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <div class="table-header">
+              
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:48px;">N°</th>
+                            <th>Cargo / Nivel</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>ID Empleado</th>
+                            <th>Dirección</th>
+                            <th style="width:140px;">Estado</th>
+                            <th style="width:120px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="personal-table-body">
+                        <tr>
+                            <td>1</td>
+                            <td>Cnel.</td>
+                            <td>Juan</td>
+                            <td>Pérez</td>
+                            <td>12345678</td>
+                            <td>Av. Principal</td>
+                            <td><span class="badge available">Disponible</span></td>
+                            <td class="row-actions">
+                                <i class="icon-btn fa-solid fa-eye" role="button" tabindex="0" title="Ver" aria-label="Ver"></i>
+                                <i class="icon-btn fa-solid fa-pen" role="button" tabindex="0" title="Editar" aria-label="Editar"></i>
+                                <i class="icon-btn danger fa-solid fa-trash" role="button" tabindex="0" title="Eliminar" aria-label="Eliminar"></i>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Tte. Cnel.</td>
+                            <td>Ana</td>
+                            <td>López</td>
+                            <td>45678901</td>
+                            <td>Calle Secundaria</td>
+                            <td><span class="badge commission">En Comisión</span></td>
+                            <td class="row-actions">
+                                <i class="icon-btn fa-solid fa-eye" role="button" tabindex="0" title="Ver" aria-label="Ver"></i>
+                                <i class="icon-btn fa-solid fa-pen" role="button" tabindex="0" title="Editar" aria-label="Editar"></i>
+                                <i class="icon-btn danger fa-solid fa-trash" role="button" tabindex="0" title="Eliminar" aria-label="Eliminar"></i>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>May.</td>
+                            <td>Carlos</td>
+                            <td>Ruiz</td>
+                            <td>78901234</td>
+                            <td>Barrio Norte</td>
+                            <td><span class="badge unavailable">Indisponible</span></td>
+                            <td class="row-actions">
+                                <i class="icon-btn fa-solid fa-eye" role="button" tabindex="0" title="Ver" aria-label="Ver"></i>
+                                <i class="icon-btn fa-solid fa-pen" role="button" tabindex="0" title="Editar" aria-label="Editar"></i>
+                                <i class="icon-btn danger fa-solid fa-trash" role="button" tabindex="0" title="Eliminar" aria-label="Eliminar"></i>
+                            </td>
+                        </tr>
+                    </tbody>
+                    </table>
+                    <!-- Table footer: pagination -->
+                    <div class="table-footer" aria-label="Paginación de resultados" id="tableFooter">
+                        <div class="footer-left" id="footerInfo">1 - 10 de 100</div>
+                        <div style="display:flex; gap:12px; align-items:center">
+                            <label for="perPageSelect" style="font-size:13px; color:#555;">Mostrar:</label>
+                            <select id="perPageSelect" aria-label="Registros por página">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                            <nav class="pagination" aria-label="Páginas" id="paginationNav">
+                                <!-- buttons inserted dynamically -->
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <!-- Add / Edit Person Modal -->
+    <div id="personModal" class="modal" aria-hidden="true">
+        <div class="modal-content large-modal">
+            <span class="close" role="button" aria-label="Cerrar">&times;</span>
+            <h2 id="modalTitle">Agregar Personal</h2>
+            <form id="personForm">
+                <input type="hidden" id="personId" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombres">Nombres</label>
+                        <input id="nombres" name="nombres" required placeholder="Nombres">
+                    </div>
+                    <div class="form-group">
+                        <label for="apellidos">Apellidos</label>
+                        <input id="apellidos" name="apellidos" required placeholder="Apellidos">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cedula">ID Empleado</label>
+                            <input type="text" id="documento" placeholder="12345678" maxlength="8" class="documento-input" inputmode="numeric" pattern="\d*">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="direccion">Dirección</label>
+                        <input id="direccion" name="direccion" placeholder="Dirección">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="grado">Cargo / Nivel</label>
+                        <select id="grado" name="grado" disabled>
+                            <option value="" disabled selected>-- Seleccione Cargo / Nivel --</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="categoria">Categoría</label>
+                        <select id="categoria" name="categoria">
+                            <option value="" disabled selected>-- Seleccione Categoría --</option>
+                            <option value="oficiales-superiores">Gerencia</option>
+                            <option value="oficiales-subalternos">Supervisión</option>
+                            <option value="tropa-profesional">Especialistas</option>
+                            <option value="tropa-alistada">Operativos</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                    <button type="button" id="cancelBtn" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inactive Personal Details Modal -->
+    <div id="inactiveDetailsModal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" id="closeInactiveDetails">&times;</span>
+            <h2>Personal Indisponible - Detalles</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Cargo / Nivel</th>
+                            <th>Nombre y Apellido</th>
+                            <th>Condición</th>
+                            <th>Ubicación</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inactive-table-body">
+                        <tr>
+                            <td colspan="4" class="table-message">Cargando datos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initial dashboard shown when no submenu is selected -->
+    <div id="initialDashboard" class="initial-dashboard">
+        <h2 class="initial-title">Estadísticas Rápidas</h2>
+
+        <div class="quick-stats">
+            <div class="quick-card">
+                <div class="quick-icon blue"><i class="fa-solid fa-users"></i></div>
+                <div class="quick-info">
+                    <div class="quick-label">Total Personal</div>
+                    <div class="quick-number" id="initial-total-enlisted">350</div>
+                </div>
+            </div>
+
+            <div class="quick-card">
+                <div class="quick-icon yellow"><i class="fa-solid fa-truck"></i></div>
+                <div class="quick-info">
+                    <div class="quick-label">Personal en asignación</div>
+                    <div class="quick-number" id="initial-commission-count">45</div>
+                </div>
+            </div>
+
+            <div class="quick-card">
+                <div class="quick-icon green"><i class="fa-regular fa-calendar-check"></i></div>
+                <div class="quick-info">
+                    <div class="quick-label">Personal de Permiso</div>
+                    <div class="quick-number" id="initial-permit-count">12</div>
+                    <ul id="initial-permit-list" class="quick-permit-list" style="margin:6px 0 0 0; padding:6px 8px; list-style:none; max-height:90px; overflow:auto; font-size:13px;">
+                        <!-- recent permisos will be injected here -->
+                    </ul>
+                </div>
+            </div>
+
+            <div class="quick-card" style="display:flex; align-items:center; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="quick-icon red"><i class="fa-solid fa-clock"></i></div>
+                    <div class="quick-info">
+                        <div class="quick-label">Solicitudes Pendientes</div>
+                        <div class="pending-inline">
+                            <div class="quick-number" id="initial-pending-count">8</div>
+                            <button id="viewScheduledBtn" class="btn btn-secondary small-btn" title="Ver">Ver</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-panels">
+            <div class="panel panel-table">
+                <div class="panel-head">
+                    <h3>Asignaciones Recientes</h3>
+                    <button id="viewMoreComisionesBtn" class="btn btn-secondary small-btn view-more-btn" data-href="/html/requests-list.html?type=comision">Ver más</button>
+                </div>
+                <div class="panel-subtitle">Listado de asignaciones activas</div>
+                <div class="panel-actions-row">
+                    <button id="generateComReportBtn" class="btn btn-primary" title="Generar reporte Excel">Generar reporte de asignaciones</button>
+                </div>
+                <div id="recent-comisiones" class="activity-list" style="min-height:120px;"></div>
+            </div>
+
+            <div class="panel panel-table">
+                <div class="panel-head">
+                    <h3>Solicitudes de Permiso</h3>
+                    <button id="viewMorePermisosBtn" class="btn btn-secondary small-btn view-more-btn" data-href="/html/requests-list.html?type=permiso">Ver más</button>
+                </div>
+                <div class="panel-subtitle">Listado de solicitudes de permiso</div>
+                <div class="panel-actions-row">
+                    <button id="generatePermitReportBtn" class="btn btn-primary" title="Generar reporte PDF">Generar reporte de permisos</button>
+                </div>
+                <table class="compact-table">
+                    <thead>
+                        <tr><th>Fecha</th><th>Solicitante</th><th>Tipo</th></tr>
+                    </thead>
+                    <tbody id="recent-permit-body">
+                        <tr><td colspan="3" style="text-align:center;">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel panel-table">
+                <div class="panel-head">
+                    <h3>Solicitudes de Reposo</h3>
+                    <button id="viewMoreRepososBtn" class="btn btn-secondary small-btn view-more-btn" data-href="/html/requests-list.html?type=reposo">Ver más</button>
+                </div>
+                <div class="panel-subtitle">Listado de solicitudes de reposo</div>
+                <div class="panel-actions-row">
+                    <button id="generateReposoReportBtn" class="btn btn-primary" title="Generar reporte PDF">Generar reporte de reposos</button>
+                </div>
+                <div id="recent-reposos" class="activity-list" style="min-height:120px;"></div>
+            </div>
+        </div>
+
+        <div class="dashboard-panels lower-row">
+            <div class="panel panel-chart">
+                <h3>Distribución de Personal</h3>
+                <div class="chart-controls">
+                    <div id="distributionStatsCard" class="distribution-stats-card">
+                        <h4>Resumen por Cargo / Nivel</h4>
+                        <div class="distribution-stats-list">
+                            <div><strong>GERENCIA:</strong> <span id="count-oficial-superior">0</span></div>
+                            <div><strong>SUPERVISIÓN:</strong> <span id="count-oficial-subalterno">0</span></div>
+                            <div><strong>ESPECIALISTAS:</strong> <span id="count-tropa-profesional">0</span></div>
+                            <div><strong>OPERATIVOS:</strong> <span id="count-tropa-alistada">0</span></div>
+                            <!-- 'Otros' removed per new category rules -->
+                        </div>
+                    </div>
+
+                    <div class="chart-wrap">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel panel-activity">
+                <h3>Actividad Reciente</h3>
+                <ul class="activity-list">
+                    <li><strong>Hace 2h:</strong> Pérez creó asignación #123</li>
+                    <li><strong>Hace 4h:</strong> Permiso de López aprobado</li>
+                    <li><strong>Hace 4h:</strong> Permiso de Pérez aprobado</li>
+                    <li><strong>Hace 5h:</strong> Permiso de López aprobado</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="overlay" class="overlay" aria-hidden="true"></div>
+    <!-- Request detail modal -->
+    <div id="requestDetailModal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" id="closeRequestDetail">&times;</span>
+            <h2 id="requestDetailTitle">Detalle</h2>
+            <div id="requestDetailMeta" style="color:#555; margin-bottom:8px;"></div>
+            <div id="requestDetailBody" style="white-space:normal; background:#f8f8f8; padding:12px; border-radius:6px; max-height:60vh; overflow:auto; font-size:13px; color:#222;"></div>
+        </div>
+    </div>
+</body>
+</html>

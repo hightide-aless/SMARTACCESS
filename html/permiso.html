@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/img/logo-icon.png">
+    <title>Solicitud - PERMISO</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/header.css">
+    <script src="/js/header.js" defer></script>
+    <script src="/js/shared/api.js" defer></script>
+    <script src="/js/shared/toast.js" defer></script>
+    <script src="/js/shared/personnel-picker.js" defer></script>
+    <script src="/vendor/js/face-api.min.js" defer></script>
+    <script src="/js/face-verify.js" defer></script>
+    <script src="/js/permiso.js" defer></script>
+    <script src="/js/cedula.js" defer></script>
+</head>
+<body>
+    <div class="content-section form-page">
+        <a href="/html/dashboard.html" class="btn btn-secondary">&larr; Volver al Dashboard</a>
+        <h1>Solicitud de Permiso</h1>
+        <form id="permisoForm">
+            <fieldset>
+                <legend>Información</legend>
+                <div class="form-row">
+                    <div class="form-group">
+                            <label for="grado">Cargo / Nivel:</label>
+                            <!-- grado is a readonly text field populated from the selected person (shows exact rank) -->
+                            <input type="text" id="grado" readonly placeholder="Cargo / Nivel (se autocompleta)">
+                        </div>
+                    <div class="form-group">
+                        <label for="personSearchPerm">Nombre:</label>
+                        <div class="involved-controls">
+                            <input type="text" id="personSearchPerm" class="search-input" placeholder="Buscar Personal..." autocomplete="off" required>
+                            <datalist id="personOptionsPerm"></datalist>
+                            <div id="personDropdownPerm" class="person-dropdown" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                    <div class="form-group cedula">
+                        <label for="cedula">ID Empleado:</label>
+                        <div class="documento-wrapper">
+                            <span class="documento-prefix" aria-hidden="true">V-</span>
+                            <input type="text" id="cedula" class="documento-input" placeholder="12345678" required maxlength="8" readonly>
+                        </div>
+                        <div class="verification-actions">
+                            <button type="button" id="verifyPersonBtn" class="btn btn-ghost small-ghost">Verificar (Cámara)</button>
+                            <input type="hidden" id="personVerified" name="person_verified" value="0">
+                            <input type="hidden" id="person_id" name="person_id" value="">
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="departure">Fecha de Salida:</label>
+                    <input type="date" id="departure" required>
+                </div>
+                <div class="form-group">
+                    <label for="arrival">Fecha de Retorno:</label>
+                    <input type="date" id="arrival" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="destination">Destino:</label>
+                    <input type="text" id="destination" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="reason">Motivo:</label>
+                    <select id="reason" required>
+                        <option value="">Seleccione motivo</option>
+                        <option value="vacaciones">Permiso Vacacional</option>
+                        <option value="especial">Permiso Especial</option>
+                        <option value="extraordinario">Permiso Extraordinario</option>
+                        <option value="fuera-zodi">Fuera de la ZODI</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="observaciones">Observaciones (opcional):</label>
+                    <textarea id="observaciones" rows="3" placeholder="Observaciones adicionales..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enviar</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

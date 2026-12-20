@@ -1,0 +1,34 @@
+{
+  "RANKS_BY_SUBSECTION": {
+    "oficiales-superiores": [
+      "Capitán de Navío",
+      "Capitán de Fragata",
+      "Capitán de Corbeta"
+    ],
+    "oficiales-almirantes": [
+      "Almirante",
+      "Vicealmirante",
+      "Contralmirante"
+    ],
+    "oficiales-subalternos": [
+      "Teniente de Navío",
+      "Teniente de Fragata",
+      "Teniente de Corbeta"
+    ],
+    "tropa-profesional": [
+      "Sargento Ayudante",
+      "Sargento Supervisor",
+      "Sargento Mayor de Primera",
+      "Sargento Mayor de Segunda",
+      "Sargento Mayor de Tercera",
+      "Sargento Primero",
+      "Sargento Segundo"
+    ],
+    "tropa-alistada": [
+      "Cabo Primero",
+      "Cabo Segundo",
+      "Infante Distinguido",
+      "Infante de Marina"
+    ]
+  }
+}

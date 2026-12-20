@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/img/logo-icon.png">
+    <title>Smart Access - Restablecer Contraseña (Paso 2)</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/reset-pass.css">
+    <link rel="stylesheet" href="/vendor/css/font-awesome.min.css"
+    integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" 
+    referrerpolicy="no-referrer"/>
+    <script src="/js/shared/api.js" defer></script>
+    <script src="/js/shared/toast.js" defer></script>
+    <script src="/js/shared/validation.js" defer></script>
+    <script src="/js/reset-step2.js" defer></script>
+    <!-- header intentionally removed from password reset confirm page -->
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <img src="/img/logo-horiz.png" alt="Smart Access Logo" width="200">
+        </div>
+        <form id="confirmPasswordForm" class="inline-form">
+            <!-- Hidden fields will be populated by JS from query params -->
+            <input type="hidden" id="email" value="">
+            <input type="hidden" id="token" value="">
+
+            <div class="form-group">
+                <label for="newPassword">Nueva contraseña</label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="newPassword" placeholder="Ingrese su nueva contraseña">
+                </div>
+                <div id="password-rules" class="password-rules" aria-live="polite">
+                    <div class="password-rule" data-rule="length"><span class="icon" aria-hidden="true"></span><span class="text">Al menos 8 caracteres</span></div>
+                    <div class="password-rule" data-rule="lower"><span class="icon" aria-hidden="true"></span><span class="text">Minúscula (a-z)</span></div>
+                    <div class="password-rule" data-rule="upper"><span class="icon" aria-hidden="true"></span><span class="text">Mayúscula (A-Z)</span></div>
+                    <div class="password-rule" data-rule="digit"><span class="icon" aria-hidden="true"></span><span class="text">Número (0-9)</span></div>
+                    <div class="password-rule" data-rule="special"><span class="icon" aria-hidden="true"></span><span class="text">Caracter especial (@$!%*?&)</span></div>
+                    <div class="password-rule" data-rule="match"><span class="icon" aria-hidden="true"></span><span class="text">Las contraseñas coinciden</span></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirmar nueva contraseña</label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="confirmPassword" placeholder="Confirme su nueva contraseña">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">Restablecer contraseña</button>
+            <div class="links">
+                <a href="/html/login.html">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="floating-brand" aria-hidden="true">Smart Access · Portal Administrativo</div>
+</body>
+</html>

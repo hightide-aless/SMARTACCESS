@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/img/logo-icon.png">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/signup.css">
+    <link rel="icon" href="/images/icon.png">
+    <script src="/js/shared/api.js" defer></script>
+    <script src="/js/shared/toast.js" defer></script>
+    <script src="/js/shared/validation.js" defer></script>
+    <script src="/js/signup.js" defer></script>
+    <!-- header intentionally removed from signup page -->
+    <title>Registro</title>
+</head>
+<body>
+    <div class="registration-container">
+        <h1>Registro de Administrador</h1>
+        
+        <div class="form-section">
+            <h2>Datos Personales</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="grado">Cargo / Nivel:</label>
+                    <select id="grado">
+                        <option value="">Seleccione un cargo / nivel</option>
+                        <option value="Dirección">Dirección</option>
+                        <option value="Gerencia">Gerencia</option>
+                        <option value="Supervisión">Supervisión</option>
+                        <option value="Especialistas">Especialistas</option>
+                        <option value="Operativos">Operativos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="documento">ID Empleado:</label>
+                    <input type="text" id="documento" placeholder="EMP-000001" maxlength="20" class="documento-input">
+                </div>
+                <div class="form-group">
+                    <label for="sexo">Sexo:</label>
+                    <select id="sexo">
+                        <option value="">Seleccione</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="femenino">Femenino</option>
+                    </select>
+                </div>
+                <div class="form-group form-group--wide">
+                    <label for="email">Correo Electrónico:</label>
+                    <input type="email" id="email" placeholder="ejemplo@correo.com">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="primer-nombre">Primer Nombre:</label>
+                    <input type="text" id="primer-nombre" placeholder="Primer nombre">
+                </div>
+                <div class="form-group">
+                    <label for="segundo-nombre">Segundo Nombre:</label>
+                    <input type="text" id="segundo-nombre" placeholder="Segundo nombre">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="primer-apellido">Primer Apellido:</label>
+                    <input type="text" id="primer-apellido" placeholder="Primer apellido">
+                </div>
+                <div class="form-group">
+                    <label for="segundo-apellido">Segundo Apellido:</label>
+                    <input type="text" id="segundo-apellido" placeholder="Segundo apellido">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telefono">Teléfono:</label>
+                    <input type="tel" id="telefono" placeholder="Número de teléfono">
+                </div>
+                <div class="form-group form-group--wide">
+                    <label for="direccion">Dirección:</label>
+                    <input type="text" id="direccion" placeholder="Dirección completa">
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h2>Datos del Administrador</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contrasena">Contraseña:</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="contrasena" placeholder="Contraseña">
+                        <button type="button" class="toggle-password" aria-label="Mostrar contraseña"></button>
+                    </div>
+                    <div id="password-rules" class="password-rules" aria-live="polite">
+                        <div class="password-rule" data-rule="length"><span class="icon" aria-hidden="true"></span><span class="text">Al menos 8 caracteres</span></div>
+                        <div class="password-rule" data-rule="lower"><span class="icon" aria-hidden="true"></span><span class="text">Minúscula (a-z)</span></div>
+                        <div class="password-rule" data-rule="upper"><span class="icon" aria-hidden="true"></span><span class="text">Mayúscula (A-Z)</span></div>
+                        <div class="password-rule" data-rule="digit"><span class="icon" aria-hidden="true"></span><span class="text">Número (0-9)</span></div>
+                        <div class="password-rule" data-rule="special"><span class="icon" aria-hidden="true"></span><span class="text">Caracter especial (@$!%*?&)</span></div>
+                        <div class="password-rule" data-rule="match"><span class="icon" aria-hidden="true"></span><span class="text">Las contraseñas coinciden</span></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmar-contrasena">Confirmar Contraseña:</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirmar-contrasena" placeholder="Repetir contraseña">
+                        <button type="button" class="toggle-password" aria-label="Mostrar contraseña"></button>
+                    </div>
+                </div>
+        </div>
+        
+        <div class="buttons">
+            <a href="login.html" class="btn btn-back">Volver atrás</a>
+            <button type="submit" class="btn btn-register">Registrarse</button>
+        </div>
+    </div>
+        <div class="floating-brand" aria-hidden="true">Smart Access · Portal Administrativo</div>
+</body>
+</html>

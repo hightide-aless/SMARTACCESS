@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/png" href="/img/logo-icon.png">
+  <title>Ajustes - Smart Access</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/vendor/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="/css/header.css">
+  <link rel="stylesheet" href="/css/settings.css">
+  <script src="/js/header.js" defer></script>
+  <script src="/js/shared/api.js" defer></script>
+  <script src="/js/shared/toast.js" defer></script>
+  <script src="/js/shared/modal.js" defer></script>
+  <script src="/js/settings.js" defer></script>
+</head>
+<body>
+  <div class="content-section settings-content">
+    <h2>Ajustes de la cuenta</h2>
+    <p>Actualice su información personal y credenciales.</p>
+    <form id="settingsForm" class="settings-form">
+      <div class="settings-grid">
+        <div class="settings-field">
+          <label for="name">Nombre</label>
+          <input id="name" name="name" type="text" required>
+        </div>
+        <div class="settings-field">
+          <label for="email">Correo electrónico</label>
+          <input id="email" name="email" type="email" required>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-field">
+          <label for="password">Nueva contraseña (opcional)</label>
+          <input id="password" name="password" type="password">
+        </div>
+        <div class="settings-field">
+          <label for="passwordConfirm">Confirmar contraseña</label>
+          <input id="passwordConfirm" name="passwordConfirm" type="password">
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        <a href="/html/dashboard.html" class="btn btn-secondary settings-cancel">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Confirmation modal -->
+  <div id="confirmModal" class="modal">
+    <div class="confirm-modal-content">
+      <h3>¿Guardar cambios?</h3>
+      <p>Confirme para guardar los cambios realizados en su cuenta, o descarte para volver a los valores actuales.</p>
+      <div class="confirm-modal-actions">
+        <button id="discardBtn" class="btn btn-secondary">Descartar</button>
+        <button id="confirmBtn" class="btn btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/img/logo-icon.png">
+    <title>Solicitud - REPOSO</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/header.css">
+    <script src="/js/header.js" defer></script>
+    <script src="/js/shared/api.js" defer></script>
+    <script src="/js/shared/toast.js" defer></script>
+    <script src="/js/shared/personnel-picker.js" defer></script>
+    <script src="/vendor/js/face-api.min.js" defer></script>
+    <script src="/js/face-verify.js" defer></script>
+    <script src="/js/reposo.js" defer></script>
+    <script src="/js/cedula.js" defer></script>
+</head>
+<body>
+    <div class="content-section form-page">
+        <a href="/html/dashboard.html" class="btn btn-secondary">&larr; Volver al Dashboard</a>
+        <h1>Solicitud de Reposo (Médico)</h1>
+        <form id="reposoForm">
+            <fieldset>
+                <legend>Información</legend>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="grado">Grado:</label>
+                        <!-- grado is readonly and will be populated from the selected person -->
+                        <input type="text" id="grado" readonly placeholder="Grado (se autocompleta)">
+                    </div>
+                    <div class="form-group">
+                        <label for="personSearchRepos">Nombre:</label>
+                        <div class="involved-controls">
+                            <input type="text" id="personSearchRepos" class="search-input" placeholder="Buscar Personal..." autocomplete="off" required>
+                            <datalist id="personOptionsRepos"></datalist>
+                            <div id="personDropdownRepos" class="person-dropdown" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                    <div class="form-group cedula">
+                        <label for="cedula">Cédula/ID:</label>
+                        <div class="documento-wrapper">
+                            <span class="documento-prefix" aria-hidden="true">V-</span>
+                            <input type="text" id="cedula" class="documento-input" placeholder="12345678" required maxlength="8" readonly>
+                        </div>
+                        <div class="verification-actions">
+                            <button type="button" id="verifyPersonReposBtn" class="btn btn-ghost small-ghost">Verificar (Cámara)</button>
+                            <input type="hidden" id="personVerifiedRepos" name="person_verified" value="0">
+                            <input type="hidden" id="person_id_reposo" name="person_id" value="">
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="departure">Fecha de Inicio:</label>
+                    <input type="date" id="departure" required>
+                </div>
+                <div class="form-group">
+                    <label for="arrival">Fecha de Fin:</label>
+                    <input type="date" id="arrival" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reposoType">Tipo de Reposo:</label>
+                    <select id="reposoType" required>
+                        <option value="">-- Seleccione Tipo --</option>
+                        <option value="REPOSO PRE-NATAL">REPOSO PRE-NATAL</option>
+                        <option value="REPOSO POST-NATAL">REPOSO POST-NATAL</option>
+                        <option value="REPOSO MÉDICO">REPOSO MÉDICO</option>
+                        <option value="REPOSO PRE-OPERATORIO">REPOSO PRE-OPERATORIO</option>
+                        <option value="REPOSO POST-OPERATORIO">REPOSO POST-OPERATORIO</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="reason">Observaciones:</label>
+                    <textarea id="reason" rows="4"></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enviar</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

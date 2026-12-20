@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /
+
+# Disallow everything by default for this admin-only system.
+# If you need specific endpoints to be crawled (like /api/health), add Allow directives as needed.

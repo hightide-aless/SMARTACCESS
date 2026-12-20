@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="/img/logo-icon.png">
+    <title>Previsualizar PDF - Smart Access</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/vendor/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="/css/pdf-preview.css">
+    <script src="/js/header.js" defer></script>
+    <script src="/js/shared/api.js" defer></script>
+    <script src="/js/shared/toast.js" defer></script>
+    <script src="/vendor/js/html2pdf.bundle.min.js" defer></script>
+    <script src="/vendor/js/chart.umd.min.js" defer></script>
+    <script src="/js/pdf-preview.js" defer></script>
+</head>
+<body>
+    <!-- subtle white overlay behind the content (like dashboard) -->
+    <div id="globalPreviewOverlay"></div>
+    <div class="main-content pdf-preview-content">
+        <div class="table-header pdf-preview-header">
+            <button id="backBtn" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+            <h2 class="pdf-preview-title">Previsualizar PDF</h2>
+            <div class="pdf-preview-actions">
+                <button id="downloadBtn" class="btn btn-primary">Descargar PDF</button>
+                <button id="printBtn" class="btn btn-secondary">Imprimir</button>
+            </div>
+        </div>
+
+        <div id="previewArea">
+            <div id="previewToolbar">
+                <div id="previewStatus">Generando vista previa...</div>
+            </div>
+            <div class="preview-frame-wrap">
+                <iframe id="pdfFrame"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!--
+        document.addEventListener('DOMContentLoaded', async function () {
+            const backBtn = document.getElementById('backBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const printBtn = document.getElementById('printBtn');
+            const status = document.getElementById('previewStatus');
+            const iframe = document.getElementById('pdfFrame');
+
+            backBtn.addEventListener('click', () => { window.location.href = '/html/dashboard.html'; });
+
+            const html = sessionStorage.getItem('pdf_export_html');
+            const filename = sessionStorage.getItem('pdf_export_filename') || 'export.pdf';
+            const pdfBase64 = sessionStorage.getItem('pdf_base64');
+            const pdfMime = sessionStorage.getItem('pdf_mime');
+            const previewSource = sessionStorage.getItem('pdf_preview_source');
+            const previewCategory = sessionStorage.getItem('pdf_preview_category');
+            const previewId = sessionStorage.getItem('pdf_preview_id');
+            const apiBase = (window.API_BASE_URL || '').replace(/\/$/, '');
+
+            if (pdfBase64) {
+                // Direct base64 data
+                const dataUrl = `data:${pdfMime};base64,${pdfBase64}`;
+                iframe.src = dataUrl;
+                status.textContent = '';
+                // Wire download and print
+                downloadBtn.addEventListener('click', () => {
+                    const binaryString = atob(pdfBase64);
+                    const uint8Array = new Uint8Array(binaryString.length);
+                    for (let i = 0; i < binaryString.length; i++) {
+                        uint8Array[i] = binaryString.charCodeAt(i);
+                    }
+                    const blob = new Blob([uint8Array], { type: pdfMime });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                });
+                printBtn.addEventListener('click', () => {
+                    const binaryString = atob(pdfBase64);
+                    const uint8Array = new Uint8Array(binaryString.length);
+                    for (let i = 0; i < binaryString.length; i++) {
+                        uint8Array[i] = binaryString.charCodeAt(i);
+                    }
+                    const blob = new Blob([uint8Array], { type: pdfMime });
+                    const url = URL.createObjectURL(blob);
+                    const w = window.open(url, '_blank');
+                    if (!w) alert('La ventana de impresión fue bloqueada. Permita popups para este sitio.');
+                });
+                return;
+            }
+
+            if (previewSource === 'comision' || previewSource === 'permiso') {
+                if (!previewId) {
+                    status.textContent = 'ID de reporte inválido. Regrese al dashboard y vuelva a intentarlo.';
+                    return;
+                }
+                status.textContent = 'Cargando PDF...';
+                try {
+                    // Choose endpoint based on source
+                    const resp = (previewSource === 'comision')
+                        ? await fetch((apiBase || '/api') + '/reports/comision/' + encodeURIComponent(previewId) + '.pdf')
+                        : await fetch((apiBase || '/api') + '/reports/permiso/' + encodeURIComponent(previewId) + '.pdf');
+                    if (!resp.ok) {
+                        throw new Error('Server preview failed: ' + resp.status);
+                    }
+                    // For /reports/permisos preview the server returns JSON with { html }
+                    let url;
+                    const blob = await resp.blob();
+                    url = URL.createObjectURL(blob);
+                    iframe.src = url;
+                    status.textContent = '';
+                    downloadBtn.addEventListener('click', () => {
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                    });
+                    printBtn.addEventListener('click', () => {
+                        const w = window.open(url, '_blank');
+                        if (!w) alert('La ventana de impresión fue bloqueada. Permita popups para este sitio.');
+                    });
+                    return;
+                } catch (error) {
+                    console.warn('Server preview failed; building a local HTML preview instead', error);
+                    try {
+                        const type = previewSource === 'comision' ? 'comision' : 'permiso';
+                        const requestResp = await fetch((apiBase || '/api') + '/requests?type=' + encodeURIComponent(type) + '&limit=1000', { credentials: 'same-origin' });
+                        const items = requestResp && requestResp.ok ? await requestResp.json().catch(() => []) : [];
+                        const item = Array.isArray(items) ? items.find(x => String(x.id) === String(previewId)) : null;
+                        if (!item) {
+                            status.textContent = 'No se encontró el elemento para generar la vista previa.';
+                            return;
+                        }
+                        let details = item.details;
+                        if (typeof details === 'string') {
+                            try { details = JSON.parse(details); } catch (e) { details = {}; }
+                        }
+                        const title = item.title || (previewSource === 'comision' ? 'Comisión' : 'Permiso');
+                        const htmlContent = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8" /><style>body{font-family:Arial,sans-serif;padding:24px;color:#222}h1{font-size:20px;margin-bottom:8px}p{color:#555}div{margin-bottom:8px}</style></head><body><h1>${title}</h1><p>ID: ${escapeHtml(String(item.id || ''))}</p><div><strong>Solicitante:</strong> ${escapeHtml(item.person_name || (details && details.nombre) || '—')}</div><div><strong>Creado:</strong> ${escapeHtml((item.created_at || '').toString())}</div><div><strong>Motivo:</strong> ${escapeHtml(((details && details.reason) ? String(details.reason) : '') || '—')}</div></body></html>`;
+                        const container = document.createElement('div');
+                        container.style.background = '#ffffff';
+                        container.innerHTML = htmlContent;
+                        status.textContent = 'Generando vista previa...';
+                        const opt = {
+                            margin: [8, 8, 12, 8],
+                            filename: filename,
+                            image: { type: 'jpeg', quality: 0.95 },
+                            html2canvas: { scale: 2, useCORS: true },
+                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                        };
+                        const worker = html2pdf().set(opt).from(container);
+                        const blobUrl = await worker.get('pdf').output('bloburl');
+                        iframe.src = blobUrl;
+                        status.textContent = '';
+                        let currentBlobUrl = blobUrl;
+                        downloadBtn.addEventListener('click', async () => {
+                            try {
+                                const blob = await worker.outputPdf('blob');
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+                                setTimeout(() => URL.revokeObjectURL(url), 15000);
+                            } catch (e) { console.error(e); status.textContent = 'Error al descargar PDF'; }
+                        });
+                        printBtn.addEventListener('click', async () => {
+                            try {
+                                const blob = await worker.outputPdf('blob');
+                                currentBlobUrl = URL.createObjectURL(blob);
+                                const w = window.open(currentBlobUrl, '_blank');
+                                if (!w) alert('La ventana de impresión fue bloqueada. Permita popups para este sitio.');
+                            } catch (e) { console.error(e); status.textContent = 'Error al preparar impresión'; }
+                        });
+                    } catch (localError) {
+                        console.error('Local preview generation failed', localError);
+                        status.textContent = 'Error al generar la vista previa local.';
+                    }
+                }
+            }
+
+            if (previewSource === 'personal') {
+                if (!previewCategory) {
+                    status.textContent = 'Categoría de vista previa inválida. Regrese al dashboard y vuelva a intentarlo.';
+                    return;
+                }
+                status.textContent = 'Cargando PDF...';
+                try {
+                    const resp = await fetch('/api/reports/personal', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ limit: 1000, preview: true, category: previewCategory })
+                    });
+                    if (!resp.ok) {
+                        status.textContent = 'No se pudo generar el reporte. Revise la consola para más detalles.';
+                        console.error('Failed to load personal preview', resp.status);
+                        return;
+                    }
+                    const blob = await resp.blob();
+                    const url = URL.createObjectURL(blob);
+                    iframe.src = url;
+                    status.textContent = '';
+                    downloadBtn.addEventListener('click', () => {
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                    });
+                    printBtn.addEventListener('click', () => {
+                        const w = window.open(url, '_blank');
+                        if (!w) alert('La ventana de impresión fue bloqueada. Permita popups para este sitio.');
+                    });
+                    return;
+                } catch (error) {
+                    console.error('Error fetching personal preview', error);
+                    status.textContent = 'Error al generar la vista previa de personal.';
+                    return;
+                }
+            }
+
+            if (!html) {
+                status.textContent = 'No se encontraron datos para previsualizar. Regrese al dashboard y vuelva a intentarlo.';
+                return;
+            }
+
+            // Create a container from the saved HTML
+            const container = document.createElement('div');
+            container.style.background = '#ffffff';
+            container.innerHTML = html;
+
+            // Generate PDF as data blob and set it into the iframe so it shows inside the site
+            try {
+                status.textContent = 'Generando PDF...';
+                const opt = {
+                    margin: [8, 8, 12, 8],
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                
+                // Create pdf blob from content  
+                const worker = html2pdf().set(opt).from(container);
+                const bloburl = await worker.get('pdf').output('bloburl');
+
+                // Add blob URL as iframe source
+                iframe.src = bloburl;
+                status.textContent = '';
+                // Keep the blob URL around for download/print
+                let currentBlobUrl = bloburl;
+
+                // Wire download and print
+                downloadBtn.addEventListener('click', async () => {
+                    try {
+                        status.textContent = 'Preparando descarga...';
+                        const blob = await worker.outputPdf('blob');
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 15000);
+                        status.textContent = '';
+                    } catch (e) { console.error(e); status.textContent = 'Error al descargar PDF'; }
+                });
+
+                printBtn.addEventListener('click', async () => {
+                    try {
+                        status.textContent = 'Preparando impresión...';
+                        if (!currentBlobUrl) {
+                            const blob = await worker.outputPdf('blob');
+                            currentBlobUrl = URL.createObjectURL(blob);
+                        }
+                        const w = window.open(currentBlobUrl, '_blank');
+                        if (!w) alert('La ventana de impresión fue bloqueada. Permita popups para este sitio.');
+                        status.textContent = '';
+                    } catch (e) {
+                        console.error(e);
+                        status.textContent = 'Error al preparar impresión';
+                    }
+                });
+
+            } catch (err) {
+                console.error('Error generating preview', err);
+                status.textContent = 'Error generando la vista previa. Revise la consola para más detalles.';
+            }
+
+        });
+    </script>-->
+</body>
+</html>
